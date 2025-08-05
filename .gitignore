@@ -1,0 +1,17 @@
+
+/venv/
+/.venv/
+/env/
+/.env/
+__pycache__/
+*.pyc
+
+
+/frontend/node_modules/
+
+
+.DS_Store
+Thumbs.db
+
+
+/backend/.env 

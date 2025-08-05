@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <!-- <script src="https://www.google.com/recaptcha/api.js" async defer></script> -->
+  <title>Registro y Pokémon</title>
+</head>
+<body>
+
+  <div id="menu">
+    <h1>Registro de Usuario</h1>
+
+    <label>Nombre:</label><br>
+    <input id="nombre" type="text" placeholder="Tu nombre" required><br><br>
+
+    <label>Correo:</label><br>
+    <input id="correo" type="email" placeholder="tu@correo.com" required><br><br>
+
+    <label>Contraseña:</label><br>
+    <input id="password" type="password" placeholder="Contraseña" required><br><br>
+
+    <!-- <div class="g-recaptcha" data-sitekey="TU_SITE_KEY"></div><br> -->
+
+    <button id="enviar" type="button">Enviar</button>
+   
+    <pre id="respuestaJson" style="background:#eef;padding:10px;"></pre>
+  </div>
+  
+  <div id="seccionPokemon" style="display:none">
+    <h1>Buscador de Pokémon</h1>
+    <input id="entradaNombre" type="text" placeholder="pikachu">
+    <button id="botonBuscar">Buscar</button>
+    <div id="resultado"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
