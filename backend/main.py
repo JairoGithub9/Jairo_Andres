@@ -4,10 +4,16 @@ from fastapi.middleware.cors import CORSMiddleware
 import bcrypt
 import psycopg2
 import re
+import requests
 
 from dotenv import load_dotenv, find_dotenv
 import os
 load_dotenv()
+
+
+RECAPTCHA_SECRET_KEY = os.getenv("RECAPTCHA_SECRET_KEY")
+
+
 #Tarea implementar hydra para las bases de datos
 app = FastAPI()
 modo_dev = False
@@ -15,12 +21,12 @@ modo_dev = False
 if modo_dev:
     # Entorno de desarrollo: se permite todo
     app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    CORSMiddleware,
+    allow_origins=["*"],  # O lista específica de orígenes
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 else:
     #  solo se permite el frontend real
     #  solo permite el frontend que tú usas
@@ -39,7 +45,7 @@ class UsuarioRegistro(BaseModel):
     nombre: str
     correo: EmailStr
     password: str
-    # captcha: str  
+    captcha: str  
 
 # Conexión a PostgreSQL 
 conexion = psycopg2.connect(
@@ -47,6 +53,19 @@ conexion = psycopg2.connect(
     user="usuarioj", password=os.environ.get("password")
 )
 cursor = conexion.cursor()
+
+
+def verificar_captcha(token: str):
+    url = "https://www.google.com/recaptcha/api/siteverify"
+    data = {
+        "secret": RECAPTCHA_SECRET_KEY,
+        "response": token
+    }
+    r = requests.post(url, data=data)
+    resultado = r.json()
+    print("Resultado reCAPTCHA:", resultado)  # Para depurar
+    if not resultado.get("success"):
+        raise HTTPException(status_code=400, detail="Fallo la verificación del reCAPTCHA")
 
 
 def validar_password(password: str):
@@ -75,23 +94,19 @@ async def raiz():
 
 @app.post("/registro")
 async def registro(usuario: UsuarioRegistro):
-    # Hash de la contraseña
-    salt = bcrypt.gensalt()
+
+    verificar_captcha(usuario.captcha)  
+    validar_password(usuario.password)
     
+    salt = bcrypt.gensalt()
     clave_hashed = bcrypt.hashpw(usuario.password.encode(), salt).decode()
 
-
-    #Valida contrseña:
-    validar_password(usuario.password)
-
-    # Inserta en la tabla 'usuarios' (asegúrate de haberla creado en DBeaver)
     cursor.execute(
         "INSERT INTO usuarios (nombre, correo, password) VALUES (%s, %s, %s)",
         (usuario.nombre, usuario.correo, clave_hashed)
     )
     conexion.commit()
 
-    # Retorna un JSON claro para el frontend
     return {
         "status": "OK",
         "usuario": usuario.correo,

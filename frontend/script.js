@@ -17,13 +17,24 @@ function inicializar() {
 }
 inicializar();
 
+
+
+
 //Leer datos del formulario de registro
 function leerFormulario() {
+
+  const captchaToken = grecaptcha.getResponse();
+
+if (!captchaToken) {
+    alert("Por favor completa el reCAPTCHA.");
+    return null;
+  }
+
   return {
     nombre: campoNombre.value.trim(),
     correo: campoCorreo.value.trim(),
-    password: campoClave.value.trim()
-    // captcha: "sin-captcha"  
+    password: campoClave.value.trim(),
+    captcha: captchaToken 
   };
 }
 
@@ -82,8 +93,11 @@ function mostrarSeccionPokemon() {
 //   (orquesta todo el registro)
 async function registroHandler() {
   const datos = leerFormulario();
+  if (!datos) return; 
+
   if (!validarFormulario(datos)) return;
   mostrarPreview(datos);
+
   try {
     const resp = await enviarAlBackend(datos);
     const ok   = await manejarRespuesta(resp);
@@ -93,6 +107,7 @@ async function registroHandler() {
     alert("Error No se pudo conectar al servidor.");
   }
 }
+
 
 // Handler de búsqueda de Pokémon
 async function busquedaHandler() {
